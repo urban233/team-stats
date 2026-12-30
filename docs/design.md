@@ -50,7 +50,7 @@ The page follows the owner's personal design system. Its colors and sizes are va
 - **Bodoni Moda only for the title** of a page, a dialog or the welcome screen. Everything else is Noto Sans.
 - **Plots in one color.** The heights in the timeline follow the square root, so a quiet day next to a busy one stays visible. The caption says so.
 - **Status is never shown by color alone.** It always has a symbol and words.
-- **Pictures only where a page is empty:** the dolmen on the welcome screen, and a standing stone where a report is missing.
+- **Pictures only where a page is empty:** a stone circle on the welcome screen, which stands for a team, and a standing stone where a report is missing.
 
 ## Biggest risk
 

@@ -534,6 +534,15 @@ dialog .controls { justify-content: flex-end; margin-top: var(--space-24) !impor
   .stack:is(.people, .compare) td:not(:first-child)::before { content: attr(data-l); color: var(--text-secondary); font-size: 13px; }
   .stack:is(.people, .compare) .raw { display: grid; }
 }
+/* The whole scene fits beside the text, then below it */
+@container main (max-width: 1160px) { .hero-art { inset: auto 0 0; height: 40cqw; } }
+@container main (max-width: 700px) {
+  .hero { min-height: 0; }
+  .hero-text { width: auto; padding: var(--space-32) var(--space-24) 300px; }
+  .hero h1 { font-size: 40px; line-height: 46px; }
+  .hero p { font-size: 17px; line-height: 28px; }
+  .hero-art { inset: auto 0 0; height: 300px; object-position: 94% bottom; }
+}
 @container main (max-width: 700px) { .digest, .two, .report, .past { grid-template-columns: minmax(0, 1fr); } }
 @container main (max-width: 560px) {
   .timeline:not(.single) { display: block; position: relative; }
@@ -544,11 +553,6 @@ dialog .controls { justify-content: flex-end; margin-top: var(--space-24) !impor
   .names .av { width: 20px; height: 20px; font-size: 9px; }
   .missing { padding: var(--space-24) 130px var(--space-24) var(--space-24); }
   .missing img { right: 24px; height: 200px; }
-  .hero { min-height: 0; }
-  .hero-text { width: auto; padding: var(--space-32) var(--space-24) 300px; }
-  .hero h1 { font-size: 40px; line-height: 46px; }
-  .hero p { font-size: 17px; line-height: 28px; }
-  .hero-art { inset: auto 0 0; height: 300px; object-position: 94% bottom; }
 }
 @media (max-width: 1019px) { .inspector { display: none; } }
 @media (max-width: 860px) {
