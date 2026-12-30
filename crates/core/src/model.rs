@@ -10,7 +10,7 @@ pub type FileChange = (u32, u32, String);
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Commit {
-    /// Repository name and short hash, such as `crabshub:054da36c1d`.
+    /// Repository name and short hash, such as `engine:0123456789`.
     pub h: String,
     /// Repository name.
     pub r: String,
