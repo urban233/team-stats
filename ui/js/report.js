@@ -38,9 +38,9 @@
     const what = again ? 'More happened in this week since the report was written.'
       : app.claude ? 'Claude Code can write one from the commits, pull requests and reviews.'
       : 'Reports are written by Claude Code, which was not found on this computer.';
-    return `<p>${writing ? 'Claude Code is writing the report. This takes a minute or two.' : what}</p>
-      ${problem ? `<p class="status">${esc(problem)}</p>` : ''}
-      ${app.claude && weekKey ? `<div class="controls"><button type="button" data-write-report="${esc(weekKey)}"${writing ? ' disabled' : ''}>${writing ? 'Writing' : again ? 'Write it again' : 'Write the report'}</button></div>` : ''}`;
+    if (writing) return messageHtml('Claude Code is writing the report. This takes a minute or two.', 'working');
+    return `<p${again ? '' : ' class="note"'}>${what}</p>${problem ? messageHtml(problem, 'danger') : ''}
+      ${app.claude && weekKey ? `<div class="controls"><button type="button" data-write-report="${esc(weekKey)}">${again ? 'Write it again' : 'Write the report'}</button></div>` : ''}`;
   }
 
   // One entry per person: their figures, their largest commits and their pull requests in this week.

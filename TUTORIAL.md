@@ -16,9 +16,9 @@ This tutorial takes you from the first start to a copy you can share. The screen
 
 ## 1. Sign in to GitHub
 
-The app opens on **Projects**. Everything you need to set up is on this page.
+Without a project, the app opens with a welcome screen. Everything you need to set up is below the picture. **Add a project** takes you there.
 
-![The Projects page at the first start, without any projects](docs/images/first-start.png)
+![The welcome screen at the first start, with the setup below it](docs/images/first-start.png)
 
 Without signing in, you can only read public repositories, and without their pull requests. There are two ways to sign in.
 
@@ -65,30 +65,39 @@ The app shows how many repositories it has read. The first time can take several
 
 ## 3. Find your way around
 
-![The top of the overview, with the project list, the pages and the Update button](docs/images/overview.png)
+![The overview, with the toolbar at the top and the pages on the left](docs/images/overview.png)
 
 At the top of the window:
 
 - **The project list** on the left switches between projects.
-- **The pages** are in the middle: Overview, Reports, Pull requests, Commits, Rules and Projects.
-- **Auto** follows the light or dark setting of your Mac. Click it to change to **Light** or **Dark**.
+- **The period** is one week, the last 7 to 365 days, or all history. The arrows move to the week before or after.
+- **The repository list** appears if a project has several repositories. Choose one to see only its activity.
 - **Update** gets the newest data for this project.
 
-Below that, choose the period: one week, the last 7 to 365 days, or all history. The arrows move to the week before or after. If a project has several repositories, you can also choose one of them. Your choices apply to all pages.
+Your choices apply to all pages.
+
+In the sidebar:
+
+- **Activity** has the pages Overview, Reports, Pull requests and Commits. The numbers show how many of each there are.
+- **People** or **Contributors** opens the page of one person. A developer profile lists its busiest repositories instead.
+- **Setup** has the rules and your projects.
+- **Auto, Light and Dark** at the bottom set the colors. **Auto** follows your Mac.
+
+The button in the top left corner hides the sidebar and shows it again. In a narrow window, the sidebar is hidden until you press it.
 
 ## 4. Read the overview
 
-**The timeline** has one line per person, or one per repository in a developer profile. Each coil is a day, or a longer stretch when the period is long. The text below the timeline says which. The taller the coil, the more adjusted lines, and a flat line means no commits. Click a week to select it.
+**The timeline** has one line per person, or one per repository in a developer profile. Each column is a day, or a longer stretch when the period is long. The text below the timeline says which. The taller the column, the more adjusted lines, and a gap means no commits. Heights follow the square root, so a day with four times the lines is twice as tall. Point at a column to see the exact numbers, and click a week to select it.
 
 **Adjusted lines** are the lines that remain after the [rules](#7-change-how-lines-are-counted) have removed generated files, bulk deletions and similar noise.
 
 **Compared with before** shows whether the team and each repository did more or less than before. A week that is still running is compared with the same days of the week before. People are not compared. If the data doesn't reach back far enough, the app says so. That is why the screenshots here have no comparison: the repository is in its first week.
 
-**Contributors** lists everyone's figures for the period.
+**People** or **Contributors** lists everyone's figures for the period. Click a row to open that person's details on the right. Close them with the cross or the Escape key. In a narrow window, the person's page opens instead.
 
-![A contributor with adjusted lines, raw lines, commits and pull requests](docs/images/contributors.png)
+![A selected contributor, with the details in a panel on the right](docs/images/contributors.png)
 
-**Who works where** shows which folders each person changed. The darker the cell, the more lines. The two lists on the right change the folder depth and switch between adjusted and raw lines.
+**Who works where** shows which folders each person changed. The stronger the color, the more lines. The scale below the table shows which end is which. The two lists on the right change the folder depth and switch between adjusted and raw lines.
 
 ![Adjusted lines per folder](docs/images/folders.png)
 
@@ -98,7 +107,7 @@ In an organization or a profile, you also see each repository. A developer profi
 
 ## 5. Look at one person
 
-Click a name to see that person's work in this project: their timeline, folders, pull requests and commits.
+Click a name in the sidebar to see that person's work in this project: their timeline, folders, pull requests and commits.
 
 ![The page of one person](docs/images/person.png)
 
@@ -136,7 +145,7 @@ Raw line counts reward deletions, lock files and imports. The rules on **Rules**
 | Hide bots | Leaves out Dependabot, Renovate and similar accounts |
 | Merge names of the same person | For people who commit under several names |
 
-**Effect on this period** shows how many lines each rule removes. In the picture, 22,850 raw lines become 3,593 adjusted lines.
+**Effect on this period** shows how many lines each rule removes. In the picture, 23,178 raw lines become 3,886 adjusted lines.
 
 Changes apply at once and are saved for each project. **Restore default rules** brings back the original ones.
 
@@ -186,11 +195,11 @@ People who know your team may still guess who is who. Look through the copy befo
 
 ## 10. Keep the data current
 
-- **Update** at the top updates the project you are viewing. On **Projects**, each project has its own **Update**.
-- **Update every hour** on **Projects** updates all projects while the app is open.
-- The bottom of each page shows how old the data is.
+- **Update** at the top updates the project you are viewing. On **Projects**, each project has its own update button, the two arrows.
+- **Update every hour** on **Projects** is a switch. When it is on, all projects are updated while the app is open.
+- The bottom of each page shows how old the data is. If an update fails, a message at the top says why.
 
-An update keeps your rules and reports. **Remove** on **Projects** deletes a project from your computer, including its rules and reports. Nothing changes on GitHub.
+An update keeps your rules and reports. The bin on **Projects** deletes a project from your computer, including its rules and reports. Nothing changes on GitHub.
 
 ## 11. Solve problems
 

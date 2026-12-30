@@ -1,25 +1,33 @@
   // Start-up: theme, routing and events.
 
-  const THEME_KEY = 'theme';
-  const THEMES = { system: 'Auto', light: 'Light', dark: 'Dark' };
-  let theme = 'system';
-  try { theme = localStorage.getItem(THEME_KEY) || 'system'; } catch {}
-  function applyTheme() {
-    if (!THEMES[theme]) theme = 'system';
-    if (theme === 'system') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
-    $('theme-btn').textContent = THEMES[theme];
-    $('theme-btn').setAttribute('aria-label', `Theme: ${THEMES[theme]}`);
-    $('theme-btn').title = 'Change theme';
-  }
   applyTheme();
-  $('theme-btn').onclick = () => {
-    const names = Object.keys(THEMES);
-    theme = names[(names.indexOf(theme) + 1) % names.length];
-    try { localStorage.setItem(THEME_KEY, theme); } catch {}
+  for (const b of document.querySelectorAll('[data-set-theme]')) b.onclick = () => {
+    theme = b.dataset.setTheme;
+    try { localStorage.setItem('theme', theme); } catch {}
     applyTheme();
   };
 
+  // The sidebar is a panel in a wide window and lies over the page in a narrow one.
+  const narrowWindow = matchMedia('(max-width: 860px)');
+  function showSidebar(on) {
+    document.body.classList.toggle('no-sidebar', !on);
+    $('sidebar-btn').setAttribute('aria-expanded', on);
+  }
+  let wantsSidebar = true;
+  try { wantsSidebar = localStorage.getItem('sidebar') !== 'hidden'; } catch {}
+  const fitSidebar = () => showSidebar(!narrowWindow.matches && wantsSidebar);
+  fitSidebar();
+  narrowWindow.addEventListener('change', fitSidebar);
+  $('sidebar-btn').onclick = () => {
+    const on = document.body.classList.contains('no-sidebar');
+    showSidebar(on);
+    if (narrowWindow.matches) return;
+    wantsSidebar = on;
+    try { localStorage.setItem('sidebar', on ? 'shown' : 'hidden'); } catch {}
+    redrawTimeline();
+  };
+
+  const toTop = () => $('main').scrollTo(0, 0);
   function redraw() { shown = 25; prShown = 40; draw(); }
 
   function route() {
@@ -28,22 +36,25 @@
     const changed = next !== view;
     view = next;
     redraw();
-    if (changed) scrollTo(0, 0);
+    if (narrowWindow.matches) showSidebar(false);
+    if (changed) toTop();
   }
   addEventListener('hashchange', route);
 
+  function redrawTimeline() {
+    if (!M) return;
+    const d = view.startsWith('person-') ? M.devs.find(x => x.id === view) : null;
+    drawTimeline(d ? d.key : null);
+  }
   let lastWidth = innerWidth, resizeTimer;
   addEventListener('resize', () => {
     if (innerWidth === lastWidth) return;
     lastWidth = innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const d = view.startsWith('person-') ? M.devs.find(x => x.id === view) : null;
-      drawTimeline(d ? d.key : null);
-    }, 120);
+    resizeTimer = setTimeout(redrawTimeline, 120);
   });
 
-  // Header
+  // Toolbar
   $('project-select').onchange = e => {
     const v = e.target.value;
     if (v === '__add__') {
@@ -100,7 +111,7 @@
     if ($('tip').dataset.from === 'cell') $('tip').hidden = true;
     hoverTimeline(e);
   });
-  addEventListener('scroll', () => { $('tip').hidden = true; }, { passive: true });
+  addEventListener('scroll', () => { $('tip').hidden = true; }, { passive: true, capture: true });
 
   document.addEventListener('click', e => {
     const hit = sel => e.target.closest?.(sel);
@@ -108,11 +119,23 @@
     if (hit('.plot')) clickTimeline(e);
     else if ((b = hit('[data-more]'))) {
       if (b.dataset.more === 'prs') prShown += 40; else shown += 35;
-      const y = scrollY; draw(); scrollTo(0, y);
-    } else if ((b = hit('.repo-focus-btn'))) { scope = b.dataset.repo; redraw(); scrollTo(0, 0); }
+      const y = $('main').scrollTop; draw(); $('main').scrollTo(0, y);
+    } else if ((b = hit('.repo-focus-btn'))) { scope = scope === b.dataset.repo && b.matches('.row') ? 'all' : b.dataset.repo; if (narrowWindow.matches) showSidebar(false); redraw(); toTop(); }
+    else if ((b = hit('[data-pick]'))) pick(b.dataset.pick);
+    else if (hit('#close-details')) closeDetails();
     else if ((b = hit('[data-pick-week]'))) { periodSel = 'week:' + b.dataset.pickWeek; redraw(); }
     else if ((b = hit('[data-switch-project]'))) { saveCurrentProjectState(); activateProject(b.dataset.switchProject, true); location.hash = '#overview'; }
     else if ((b = hit('.open-profile-btn'))) openProfile(b.dataset.userLogin);
+  });
+  function closeDetails() {
+    const row = document.querySelector('[data-pick][aria-selected] button');
+    if (picked) pick(picked);
+    row?.focus();
+  }
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+    if (narrowWindow.matches) { showSidebar(false); $('sidebar-btn').focus(); }
+    else if (!$('details').hidden) closeDetails();
   });
   document.addEventListener('change', e => {
     const h = e.target.dataset?.h;
@@ -130,7 +153,7 @@
       return;
     }
     $('add-input').value = '@' + login;
-    $('add-status').textContent = `Add @${login} as a project to see their work in all repositories.`;
+    say('add-status', `Add @${login} as a project to see their work in all repositories.`);
     location.hash = '#projects';
   }
 
@@ -150,10 +173,10 @@
   // A shared copy holds its data. The app asks for it.
   if (inApp) startApp().catch(e => {
     $('title').textContent = 'The projects could not be opened';
+    $('v-overview').classList.add('no-data');
     $('sub').textContent = String(e);
   });
   else {
     loadBundle({ schemaVersion: 3, projects: { shared: JSON.parse($('shared-data').textContent) } });
-    revealed = false;
     route();
   }

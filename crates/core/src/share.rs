@@ -9,11 +9,16 @@ use crate::{Error, Result};
 
 const PAGE: &str = include_str!("../../../ui/index.html");
 const STYLES: &str = include_str!("../../../ui/styles.css");
-const FONTS: [(&str, &[u8]); 2] = [
-    ("fonts/mona-sans.woff2", include_bytes!("../../../ui/fonts/mona-sans.woff2")),
-    ("fonts/mona-sans-ext.woff2", include_bytes!("../../../ui/fonts/mona-sans-ext.woff2")),
+const FONTS: [(&str, &[u8]); 5] = [
+    ("fonts/bodoni-moda-ext.woff2", include_bytes!("../../../ui/fonts/bodoni-moda-ext.woff2")),
+    ("fonts/bodoni-moda.woff2", include_bytes!("../../../ui/fonts/bodoni-moda.woff2")),
+    ("fonts/noto-sans-ext.woff2", include_bytes!("../../../ui/fonts/noto-sans-ext.woff2")),
+    ("fonts/noto-sans.woff2", include_bytes!("../../../ui/fonts/noto-sans.woff2")),
+    ("fonts/noto-sans-mono.woff2", include_bytes!("../../../ui/fonts/noto-sans-mono.woff2")),
 ];
-const SCRIPTS: [(&str, &str); 7] = [
+const SCRIPTS: [(&str, &str); 9] = [
+    ("js/theme.js", include_str!("../../../ui/js/theme.js")),
+    ("js/icons.js", include_str!("../../../ui/js/icons.js")),
     ("js/model.js", include_str!("../../../ui/js/model.js")),
     ("js/compare.js", include_str!("../../../ui/js/compare.js")),
     ("js/projects.js", include_str!("../../../ui/js/projects.js")),

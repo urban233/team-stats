@@ -9,7 +9,7 @@
   const pc = x => ((Number(x) || 0) * 100).toFixed(x && x < 0.1 ? 1 : 0) + '%';
   const plu = (n, w) => `${nf(n)} ${w}${Math.round(n) === 1 ? '' : 's'}`;
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const STEP = [8, 20, 35, 50, 75, 100];
+  const STEPS = 5; // shades of the folder table
 
   const GH_RE = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/;
   const REPO_SPEC_RE = /^(?:https?:\/\/)?(?:www\.)?(?:github\.com\/)?([A-Za-z0-9][A-Za-z0-9-]*)\/([\w.-]+?)(?:\.git)?(?:[\/?#].*)?$/;

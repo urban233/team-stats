@@ -1,48 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Team Stats</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%230022e6' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round' d='M13.2 12.4L13.2 12.9L13.1 13.4L12.7 13.9L12.1 14.2L11.4 14.4L10.7 14.3L9.9 14.0L9.2 13.4L8.7 12.6L8.4 11.6L8.5 10.5L8.9 9.4L9.6 8.4L10.7 7.7L12.0 7.3L13.4 7.2L14.8 7.6L16.2 8.5L17.2 9.7L17.9 11.3L18.0 13.0L17.7 14.8L16.8 16.5L15.4 17.9L13.7 18.8L11.6 19.3L9.5 19.1L7.4 18.2L5.6 16.8L4.3 14.9L3.6 12.6L3.6 10.1L4.3 7.6L5.7 5.4L7.7 3.7L10.2 2.6L13.0 2.2L15.9 2.7L18.5 4.1L20.7 6.1'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script src="js/theme.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<header id="top">
-  <div class="wrap bar">
-    <select id="project-select" aria-label="Project"></select>
-    <nav id="nav" aria-label="Pages"></nav>
-    <button type="button" id="theme-btn" class="quiet"></button>
-    <!--app--><button type="button" id="update-btn">Update</button><!--/app-->
-  </div>
-
-  <div class="wrap lead">
-    <div class="filters" id="filters">
-      <div class="stepper">
-        <button type="button" id="week-prev" aria-label="Previous week"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
-        <select id="period" aria-label="Period"></select>
-        <button type="button" id="week-next" aria-label="Next week"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
-      </div>
-      <select id="repo-filter" aria-label="Repositories"></select>
+<header class="toolbar">
+  <button type="button" id="sidebar-btn" class="quiet symbol" data-icon="view_sidebar" aria-controls="sidebar" aria-label="Sidebar" title="Show or hide the sidebar"></button>
+  <span class="select" id="project"><select id="project-select" aria-label="Project"></select></span>
+  <div class="filters" id="filters">
+    <div class="stepper">
+      <button type="button" id="week-prev" class="quiet symbol" data-icon="chevron_left" aria-label="Previous week" title="Previous week"></button>
+      <span class="select"><select id="period" aria-label="Period"></select></span>
+      <button type="button" id="week-next" class="quiet symbol" data-icon="chevron_right" aria-label="Next week" title="Next week"></button>
     </div>
+    <span class="select" id="repo-box"><select id="repo-filter" aria-label="Repositories"></select></span>
+  </div>
+  <!--app--><button type="button" id="update-btn" class="main">Update</button><!--/app-->
+</header>
+
+<div class="panels">
+<nav class="sidebar" id="sidebar" aria-label="Pages">
+  <div id="nav"></div>
+  <div class="segment" role="group" aria-label="Theme">
+    <button type="button" data-set-theme="system">Auto</button><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button>
+  </div>
+</nav>
+
+<main id="main" tabindex="-1">
+  <!--app-->
+  <section id="welcome" class="stage hero" data-theme="stage" hidden>
+    <img class="hero-art" src="images/scene-dolmen.svg" alt="">
+    <div class="hero-text">
+      <h1>See your team’s work</h1>
+      <p>Commits, pull requests and reviews from GitHub on one page. Everything stays on this computer.</p>
+      <button type="button" class="main large" id="welcome-btn">Add a project</button>
+    </div>
+  </section>
+  <div class="message" id="notice" role="status"></div>
+  <!--/app-->
+
+  <header class="page-head" id="page-head">
     <div id="lead-person"></div>
     <h1 id="title">Loading the team’s activity</h1>
     <p id="sub"></p>
-  </div>
-
-  <div class="wrap" id="timeline" hidden></div>
-</header>
-
-<main id="main" class="wrap" tabindex="-1">
-  <!--app--><p class="status" id="notice" role="status"></p><!--/app-->
+  </header>
+  <div id="timeline" class="timeline" hidden></div>
 
   <section id="v-overview">
     <div id="o-calendar" class="block" hidden></div>
     <div id="o-digest" class="block"></div>
-    <div id="o-compare" class="block" hidden></div>
     <div id="o-people" class="block"></div>
+    <div id="o-compare" class="block" hidden></div>
     <div id="o-languages" class="block" hidden></div>
     <div id="o-repos" class="block"></div>
     <div id="o-folders" class="block">
@@ -52,26 +68,26 @@
           <p class="note" id="heat-sub"></p>
         </div>
         <div class="controls">
-          <select id="depth" aria-label="Folder depth">
+          <span class="select"><select id="depth" aria-label="Folder depth">
             <option value="1">1 folder level</option>
             <option value="2">2 folder levels</option>
             <option value="3">3 folder levels</option>
-          </select>
-          <select id="measure" aria-label="Lines counted">
+          </select></span>
+          <span class="select"><select id="measure" aria-label="Lines counted">
             <option value="adj">Adjusted lines</option>
             <option value="raw">Raw lines</option>
-          </select>
+          </select></span>
         </div>
       </div>
       <div class="scroll" tabindex="0" role="region" aria-label="Lines per folder"><table id="heat"></table></div>
       <div class="key" id="key"></div>
     </div>
-    <p class="note closing">Lines and pull requests show activity, not a person’s value. Architecture, debugging, mentoring and reviews often leave few lines behind. Use this page to stay aligned, not to rank people.</p>
+    <p class="note closing block">Lines and pull requests show activity, not a person’s value. Architecture, debugging, mentoring and reviews often leave few lines behind. Use this page to stay aligned, not to rank people.</p>
   </section>
 
   <section id="v-reports" hidden>
     <div class="head">
-      <div class="weeks" id="rep-weeks" role="group" aria-label="Weeks with a report"></div>
+      <div class="tabs" id="rep-weeks" role="group" aria-label="Weeks with a report"></div>
       <div class="controls"><button type="button" id="copy-md">Copy as Markdown</button></div>
     </div>
     <div id="rep-body"></div>
@@ -101,11 +117,11 @@
       <div class="block" id="p-commits-block">
         <div class="head">
           <h2>Commits</h2>
-          <select id="sort1" class="sort" aria-label="Order of commits">
+          <span class="select"><select id="sort1" class="sort" aria-label="Order of commits">
             <option value="big">Largest first</option>
             <option value="new">Newest first</option>
             <option value="cut">Most reduced by the rules</option>
-          </select>
+          </select></span>
         </div>
         <div id="p-commits"></div>
       </div>
@@ -114,39 +130,39 @@
 
   <section id="v-prs" hidden>
     <div class="controls lone">
-      <select id="pr-state-filter" aria-label="State">
+      <span class="select"><select id="pr-state-filter" aria-label="State">
         <option value="all">Any state</option>
         <option value="MERGED">Merged</option>
         <option value="OPEN">Open</option>
         <option value="CLOSED">Closed</option>
-      </select>
-      <select id="pr-author-filter" aria-label="Author"><option value="all">Everyone</option></select>
+      </select></span>
+      <span class="select"><select id="pr-author-filter" aria-label="Author"><option value="all">Everyone</option></select></span>
     </div>
     <div id="prs-table"></div>
   </section>
 
   <section id="v-commits" hidden>
     <div class="controls lone">
-      <select id="sort2" class="sort" aria-label="Order of commits">
+      <span class="select"><select id="sort2" class="sort" aria-label="Order of commits">
         <option value="new">Newest first</option>
         <option value="big">Largest first</option>
         <option value="cut">Most reduced by the rules</option>
-      </select>
+      </select></span>
     </div>
     <div id="c-commits"></div>
   </section>
 
   <section id="v-rules" hidden>
-    <div class="two">
+    <div class="two block">
       <div id="rules-form">
         <h2>Rules</h2>
-        <div class="rule"><input type="checkbox" id="r_del"><div><label for="r_del">Discount bulk removals</label><p>Small clean-ups count in full. Beyond the limit, pure deletions count only in part.</p><div class="fields"><label>Count in full up to (lines)<input type="number" id="delFree" min="0" step="50"></label><label>Then count (%)<input type="number" id="delPct" min="0" max="100" step="5"></label></div></div></div>
-        <div class="rule"><input type="checkbox" id="r_gen"><div><label for="r_gen">Ignore generated and third-party files</label><div id="rules-gen"><p>One pattern per line. <code>*</code> matches anything.</p><textarea id="gen" rows="6" spellcheck="false" aria-label="Patterns for generated files"></textarea></div></div></div>
-        <div class="rule"><input type="checkbox" id="r_edit"><div><label for="r_edit">Count an edited line once</label><p>Git reports a changed line as one removed and one added.</p></div></div>
-        <div class="rule"><input type="checkbox" id="r_cap"><div><label for="r_cap">Taper very large commits</label><p>Lines past the limit count less and less, so one huge import does not dominate.</p><div class="fields"><label>Count in full up to (lines)<input type="number" id="cap" min="50" step="50"></label></div></div></div>
-        <div class="rule"><input type="checkbox" id="r_rev"><div><label for="r_rev">Cancel out reverts</label><p>A revert and the commit it undoes both count as zero.</p></div></div>
-        <div class="rule"><input type="checkbox" id="r_bot"><div><label for="r_bot">Hide bots</label><p>Leaves out Dependabot, Renovate, GitHub Actions and other bot accounts.</p></div></div>
-        <div class="rule"><input type="checkbox" id="r_name"><div><label for="r_name">Merge names of the same person</label><p>One per line: other name = main name</p><textarea id="names" rows="3" spellcheck="false" aria-label="Name aliases"></textarea></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_del"><div><label for="r_del">Discount bulk removals</label><p>Small clean-ups count in full. Beyond the limit, pure deletions count only in part.</p><div class="fields"><label>Count in full up to (lines)<input type="number" id="delFree" min="0" step="50"></label><label>Then count (%)<input type="number" id="delPct" min="0" max="100" step="5"></label></div></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_gen"><div><label for="r_gen">Ignore generated and third-party files</label><div id="rules-gen"><p>One pattern per line. <code>*</code> matches anything.</p><textarea id="gen" rows="6" spellcheck="false" aria-label="Patterns for generated files"></textarea></div></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_edit"><div><label for="r_edit">Count an edited line once</label><p>Git reports a changed line as one removed and one added.</p></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_cap"><div><label for="r_cap">Taper very large commits</label><p>Lines past the limit count less and less, so one huge import does not dominate.</p><div class="fields"><label>Count in full up to (lines)<input type="number" id="cap" min="50" step="50"></label></div></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_rev"><div><label for="r_rev">Cancel out reverts</label><p>A revert and the commit it undoes both count as zero.</p></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_bot"><div><label for="r_bot">Hide bots</label><p>Leaves out Dependabot, Renovate, GitHub Actions and other bot accounts.</p></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="r_name"><div><label for="r_name">Merge names of the same person</label><p>One per line: other name = main name</p><textarea id="names" rows="3" spellcheck="false" aria-label="Name aliases"></textarea></div></div>
         <button type="button" id="reset">Restore default rules</button>
       </div>
       <div>
@@ -156,7 +172,7 @@
 
         <div id="rules-team">
         <h2 class="gap">People and repositories</h2>
-        <div class="rule"><input type="checkbox" id="orgOnly"><div><label for="orgOnly">Show organization members only</label><p>Includes members with no commits in the period.</p></div></div>
+        <div class="rule"><input type="checkbox" role="switch" id="orgOnly"><div><label for="orgOnly">Show organization members only</label><p>Includes members with no commits in the period.</p></div></div>
         <div class="fields">
           <label>Monorepo<input id="cfg-mono" spellcheck="false" autocapitalize="off"></label>
         </div>
@@ -170,65 +186,69 @@
 
   <!--app-->
   <section id="v-projects" hidden>
-    <div class="two">
+    <div class="two block">
       <div>
-        <h2>Projects</h2>
-        <ul id="projects-list"></ul>
+        <div id="projects-box"><h2>On this computer</h2>
+        <ul id="projects-list"></ul></div>
         <form id="add-form">
-          <h2 class="gap">Add a project</h2>
+          <h2>Add a project</h2>
           <p class="note">A repository, a developer or a whole organization on GitHub.</p>
           <div class="fields">
-            <label class="wide">Name or link<input id="add-input" placeholder="owner/repo, @username or organization" spellcheck="false" autocapitalize="off" autocomplete="off" required></label>
+            <label class="full">Name or link<input id="add-input" placeholder="owner/repo, @username or organization" spellcheck="false" autocapitalize="off" autocomplete="off" required></label>
             <label>History
-              <select id="add-days">
+              <span class="select"><select id="add-days">
                 <option value="" selected>Usual for its kind</option>
                 <option value="30">Last 30 days</option>
                 <option value="60">Last 60 days</option>
                 <option value="90">Last 90 days</option>
                 <option value="365">Last 365 days</option>
                 <option value="0">Everything</option>
-              </select>
+              </select></span>
             </label>
           </div>
-          <div class="controls"><button class="main" id="add-btn">Add project</button></div>
-          <p class="status" id="add-status" role="status"></p>
+          <div class="controls"><button id="add-btn">Add project</button></div>
+          <div class="message" id="add-status" role="status"></div>
         </form>
       </div>
       <div>
         <h2>GitHub</h2>
         <div id="account"></div>
-        <p class="status" id="account-status" role="status"></p>
-        <div class="rule"><input type="checkbox" id="auto-update"><div><label for="auto-update">Update every hour</label><p>While the app is open.</p></div></div>
+        <div class="message" id="account-status" role="status"></div>
+        <div class="rule"><input type="checkbox" role="switch" id="auto-update"><div><label for="auto-update">Update every hour</label><p>While the app is open.</p></div></div>
 
-        <h2 class="gap">Share a copy</h2>
+        <div id="share-box"><h2 class="gap">Share a copy</h2>
         <p class="note">Saves the project you are viewing as one web page. It leaves out commit messages, pull request titles, file names, reports and the names of private repositories. The figures stay the same.</p>
         <div class="rule"><input type="checkbox" id="share-names"><div><label for="share-names">Keep people’s names and photos</label><p>Otherwise they become Person 1, Person 2 and so on.</p></div></div>
         <div class="controls"><button type="button" id="share-btn">Save a copy to share</button></div>
-        <p class="status" id="share-status" role="status"></p>
+        <div class="message" id="share-status" role="status"></div></div>
 
         <h2 class="gap">Import a dashboard</h2>
         <p class="note">Takes over projects, rules and weekly reports from an HTML dashboard made before this app.</p>
         <div class="controls"><button type="button" id="import-btn">Choose a file</button></div>
-        <p class="status" id="import-status" role="status"></p>
+        <div class="message" id="import-status" role="status"></div>
       </div>
     </div>
   </section>
   <!--/app-->
+  <p class="note" id="synced"></p>
 </main>
 
-<footer class="wrap"><p id="synced"></p></footer>
-<div id="tip" role="presentation" hidden></div>
+<aside class="inspector" id="details" aria-label="Details" hidden></aside>
+</div>
+
+<div id="tip" class="tip" role="presentation" hidden></div>
 <!--app-->
 <dialog id="ask" aria-labelledby="ask-title">
   <form method="dialog">
     <h2 id="ask-title"></h2>
     <p id="ask-text"></p>
-    <div class="controls"><button value="yes" class="main" id="ask-yes"></button><button value="no">Cancel</button></div>
+    <div class="controls"><button value="no" id="ask-no"></button><button value="yes" id="ask-yes"></button></div>
   </form>
 </dialog>
 <!--/app-->
 
 <!--data-->
+<script src="js/icons.js"></script>
 <script src="js/model.js"></script>
 <script src="js/compare.js"></script>
 <script src="js/projects.js"></script>

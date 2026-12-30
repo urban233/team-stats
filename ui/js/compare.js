@@ -82,7 +82,7 @@
     const bar = (n, max, cls) => `<div class="bar-cell ${cls}"><b>${nf(n)}</b>${n >= 0.5 ? `<i style="--v:${(n / max).toFixed(4)}"></i>` : ''}</div>`;
     el.innerHTML = `<h2>Compared with before</h2>
       <p class="note">More is not better by itself. Holidays, reviews and design work all move these numbers.${hasPrs && !P.hasPrs ? ` Pull requests are left out, because this file has all of them only from ${dstr(P.prsFrom)}.` : ''}</p>
-      <table class="stack compare"><thead><tr><th>Activity</th><th>${esc(P.now)}</th><th>${esc(P.then)}</th><th>Change</th></tr></thead><tbody>${rows.map(([name, a, b]) => {
+      <table class="stack wide compare"><thead><tr><th>Activity</th><th>${esc(P.now)}</th><th>${esc(P.then)}</th><th>Change</th></tr></thead><tbody>${rows.map(([name, a, b]) => {
         const max = Math.max(a, b, 1);
         return `<tr><td>${name}</td><td data-l="${esc(P.now)}">${bar(a, max, '')}</td><td data-l="${esc(P.then)}">${bar(b, max, 'before')}</td><td data-l="Change">${changeText(a, b)}</td></tr>`;
       }).join('')}</tbody></table>`;

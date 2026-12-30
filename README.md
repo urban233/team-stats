@@ -13,7 +13,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img src="docs/images/overview.png" alt="The overview of the repository urban233/team-stats: 6 commits, a timeline of the week and a written summary">
+  <img src="docs/images/overview.png" alt="The overview of the repository urban233/team-stats, with the pages on the left, a timeline and a written summary">
 </picture>
 
 Team Stats is a small desktop app. It reads commits, pull requests and reviews from GitHub and turns them into one clear page per project. Using it takes no Python, git or server, and your data stays on your computer.
@@ -55,7 +55,7 @@ The app is not signed by a registered Apple developer, so another Mac blocks it 
 
 ## Get started
 
-1. Open Team Stats. It starts on **Projects**.
+1. Open Team Stats. Without a project, it starts with the welcome screen.
 2. Choose **Use the GitHub CLI's sign-in**. This needs the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. You can also set up [sign-in with the browser](#sign-in-with-the-browser).
 3. Enter `owner/repo`, `@username` or the name of an organization, and choose **Add project**.
 
@@ -91,7 +91,7 @@ An organization may have to approve the OAuth app before its private repositorie
 
 ## Development
 
-Team Stats is built with [Tauri](https://tauri.app). The core is written in Rust, and the page is plain HTML, CSS and JavaScript without a build step.
+Team Stats is built with [Tauri](https://tauri.app). The core is written in Rust, and the page is plain HTML, CSS and JavaScript without a build step. Its fonts (Bodoni Moda and Noto Sans), icons and pictures are part of the app, so the page loads nothing from the internet except profile photos.
 
 | Folder | What is in it |
 |---|---|

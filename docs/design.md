@@ -1,6 +1,6 @@
 # Team Stats: design
 
-Status: draft, waiting for approval.
+Status: built. The look was redone in December 2026, see [The look](#the-look).
 
 ## Why
 
@@ -9,7 +9,7 @@ The dashboard works well, but updating it needs Python, git, a GitHub sign-in in
 ## What it does
 
 - **Three kinds of projects:** a whole organization, a single repository, and a developer profile with its analytics (repositories, languages, contribution calendar).
-- **The same page as today:** timeline, comparisons with the period before, people, repositories, pull requests, commits, rules and reports. The design and the counting rules stay as they are.
+- **The same page as today:** timeline, comparisons with the period before, people, repositories, pull requests, commits, rules and reports. The counting rules stay as they are.
 - **Update:** one button, and an optional refresh in the background. Progress is shown for each repository. If one fails, it is tried again, then named, and its earlier data stays.
 - **Share:** saves one HTML file without private details, as the dashboard does now.
 - **Weekly reports:** optional, written by Claude Code if it is installed. Everything else works without AI. The app says what is sent before the first report.
@@ -39,6 +39,18 @@ The dashboard works well, but updating it needs Python, git, a GitHub sign-in in
 - **Pull requests and profiles:** GitHub's GraphQL API. Failed requests are repeated with smaller pages, since large ones run into server errors on busy repositories.
 - **Storage:** one file per project in the app's data folder, replaced only when an update is complete.
 - **Safety:** the page can load nothing from the internet except profile pictures, and may call only the few commands it needs. Commit messages are treated as text, never as instructions.
+
+## The look
+
+The page follows the owner's personal design system. Its colors and sizes are variables at the top of [styles.css](../ui/styles.css).
+
+- **One blue on cream paper.** There is no grey, black or pure white. Dark mode has its own shades of the same colors.
+- **Three areas:** a toolbar for the project, the period and **Update**, a sidebar for the pages, and one panel that scrolls. A second panel on the right shows one person's details.
+- **One main button per screen**, which is **Update** in the toolbar.
+- **Bodoni Moda only for the title** of a page, a dialog or the welcome screen. Everything else is Noto Sans.
+- **Plots in one color.** The heights in the timeline follow the square root, so a quiet day next to a busy one stays visible. The caption says so.
+- **Status is never shown by color alone.** It always has a symbol and words.
+- **Pictures only where a page is empty:** the dolmen on the welcome screen, and a standing stone where a report is missing.
 
 ## Biggest risk
 
