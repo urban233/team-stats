@@ -19,6 +19,7 @@
     "publisher": "urban233",
     "homepage": "https://github.com/urban233/team-stats",
     "shortDescription": "GitHub activity of a team, a repository or a developer",
+    "longDescription": "Reads commits, pull requests and reviews from GitHub and shows them on one clear page per project. The data stays on your computer.",
     "macOS": { "signingIdentity": "-" },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
   }
