@@ -7,10 +7,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let since = args.get(4).map(|s| s.parse()).transpose()?;
     let token = std::env::var("GITHUB_TOKEN").ok();
     let start = std::time::Instant::now();
-    let repo = git::sync(args[1].as_ref(), &args[2], &args[3], token.as_deref())?;
-    eprintln!("sync {:.1}s", start.elapsed().as_secs_f32());
-    let commits = git::read_commits(&repo, "x", &args[3], since)?;
-    eprintln!("sync and read {:.1}s", start.elapsed().as_secs_f32());
+    let commits = git::update_and_read(args[1].as_ref(), &args[2], "x", &args[3], token.as_deref(), since)?;
+    eprintln!("{:.1}s", start.elapsed().as_secs_f32());
     println!("{}", serde_json::to_string(&commits)?);
     Ok(())
 }
