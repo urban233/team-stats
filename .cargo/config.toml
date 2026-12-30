@@ -5,6 +5,10 @@ linker = "/usr/bin/cc"
 [target.x86_64-apple-darwin]
 linker = "/usr/bin/cc"
 
+# Windows needs no separate download of the C++ runtime then.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
 [env]
 # The client ID of the GitHub OAuth app, for signing in with the browser. It is not a secret.
 # See "Signing in" in the README. Empty means that only the GitHub CLI's sign-in is offered.

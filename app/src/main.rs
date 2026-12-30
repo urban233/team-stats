@@ -83,7 +83,7 @@ fn load(core: State<Core>) -> Answer<Value> {
     let projects: Map<String, Value> = projects.into_iter().map(|p| (p.id.clone(), json!(p))).collect();
     Ok(json!({
         "projects": projects, "broken": broken, "active": settings.active, "auto": settings.auto, "reportOk": settings.report_ok,
-        "login": settings.login, "via": settings.via, "browserSignIn": account::CLIENT.is_some(), "cli": account::program("gh").is_some(),
+        "login": settings.login, "via": settings.via, "browserSignIn": account::CLIENT.is_some(), "cli": account::program("gh").is_some(), "cliSetup": account::cli_setup(),
         "claude": account::program("claude").is_some(), "jobs": core.queue.ids(),
     }))
 }

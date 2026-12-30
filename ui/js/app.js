@@ -142,9 +142,10 @@
         <div class="controls"><button type="button" data-account="out">Sign out</button></div>`;
     } else {
       el.innerHTML = `<p>Without signing in, only public repositories can be read, and without their pull requests.</p>
-        ${app.browserSignIn || app.cli ? '' : '<p class="note">To sign in, install the GitHub CLI and run <code>gh auth login</code>. Then open Team Stats again.</p>'}
+        ${app.browserSignIn || app.cli ? '' : `<p>To sign in, install the <a href="https://github.com/cli/cli#installation">GitHub CLI</a>${app.cliSetup ? ' with this line in a terminal. Answer its questions with Enter.' : ' and run <code>gh auth login</code> in a terminal.'}</p>
+        ${app.cliSetup ? `<p class="terminal">${esc(app.cliSetup)}</p>` : ''}`}
         <div class="controls">${app.browserSignIn ? '<button type="button" data-account="in">Sign in with GitHub</button>' : ''}
-        ${app.cli ? `<button type="button" data-account="cli">Use the GitHub CLI’s sign-in</button>` : ''}</div>`;
+        ${app.cli || !app.browserSignIn ? `<button type="button" data-account="cli">Use the GitHub CLI’s sign-in</button>` : ''}</div>`;
     }
     $('auto-update').checked = app.auto;
   }

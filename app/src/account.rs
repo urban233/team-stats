@@ -1,7 +1,7 @@
 //! Signing in. The token is in the system's keychain, or stays with the GitHub CLI.
 
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 
@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager, State};
 use team_stats_core::github::{GitHub, text};
 use team_stats_core::signin::SignIn;
-use team_stats_core::{Error, Result};
+use team_stats_core::{Error, Result, command};
 
 use crate::{Answer, Core, lock, tell, words};
 
@@ -24,9 +24,10 @@ const WEB: &str = "https://github.com";
 pub fn path() -> &'static str {
     static PATH: OnceLock<String> = OnceLock::new();
     PATH.get_or_init(|| {
-        let home = std::env::var("HOME").unwrap_or_default();
-        let user = std::env::var("USER").unwrap_or_default();
-        let mut all = vec![std::env::var("PATH").unwrap_or_default()];
+        let var = |name| std::env::var(name).unwrap_or_default();
+        let home = var(if cfg!(windows) { "USERPROFILE" } else { "HOME" });
+        let user = var("USER");
+        let mut all = vec![var("PATH")];
         if cfg!(unix) {
             all.extend([
                 format!("{home}/.local/bin"),
@@ -36,14 +37,42 @@ pub fn path() -> &'static str {
                 "/run/current-system/sw/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin".into(),
             ]);
         }
+        if cfg!(windows) {
+            // What was installed since the last sign-in to Windows is not in PATH yet.
+            all.extend([
+                format!("{home}\\.local\\bin"),
+                format!("{}\\GitHub CLI", var("ProgramFiles")),
+                format!("{}\\Microsoft\\WinGet\\Links", var("LOCALAPPDATA")),
+                format!("{}\\npm", var("APPDATA")),
+            ]);
+        }
         all.retain(|p| !p.is_empty());
         all.join(if cfg!(windows) { ";" } else { ":" })
     })
 }
 
 pub fn program(name: &str) -> Option<PathBuf> {
-    let file = format!("{name}{}", std::env::consts::EXE_SUFFIX);
-    std::env::split_paths(path()).map(|p| p.join(&file)).find(|p| p.is_file())
+    // On Windows, npm installs programs as .cmd files.
+    let endings: &[&str] = if cfg!(windows) { &[".exe", ".cmd"] } else { &[""] };
+    std::env::split_paths(path()).flat_map(|p| endings.iter().map(move |e| p.join(format!("{name}{e}")))).find(|p| p.is_file())
+}
+
+/// The line for a terminal that installs the GitHub CLI and signs in to it.
+pub fn cli_setup() -> Option<&'static str> {
+    if cfg!(target_os = "macos") {
+        return Some("brew install gh && gh auth login -w");
+    }
+    if cfg!(windows) {
+        return Some(r#"winget install GitHub.cli; & "$env:ProgramFiles\GitHub CLI\gh.exe" auth login -w"#);
+    }
+    [
+        ("apt", "sudo apt install gh && gh auth login -w"),
+        ("dnf", "sudo dnf install gh && gh auth login -w"),
+        ("zypper", "sudo zypper install gh && gh auth login -w"),
+        ("pacman", "sudo pacman -S github-cli && gh auth login -w"),
+    ]
+    .into_iter()
+    .find_map(|(tool, line)| program(tool).map(|_| line))
 }
 
 fn keychain() -> Result<keyring::Entry> {
@@ -51,11 +80,16 @@ fn keychain() -> Result<keyring::Entry> {
 }
 
 fn cli_token() -> Result<String> {
-    let none = || Error("The GitHub CLI is not signed in. Run gh auth login in a terminal.".into());
-    let gh = program("gh").ok_or_else(none)?;
-    let out = Command::new(gh).args(["auth", "token", "--hostname", "github.com"]).env("PATH", path()).stdin(Stdio::null()).output().map_err(|_| none())?;
-    let token = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    if out.status.success() && !token.is_empty() { Ok(token) } else { Err(none()) }
+    let gh = program("gh").ok_or_else(|| Error("The GitHub CLI was not found on this computer.".into()))?;
+    // Versions before 2.17, such as the one in Ubuntu 22.04, only know the second way.
+    [["auth", "token", "--hostname", "github.com"].as_slice(), &["config", "get", "oauth_token", "--host", "github.com"]]
+        .into_iter()
+        .find_map(|args| {
+            let out = command(&gh).args(args).env("PATH", path()).stdin(Stdio::null()).output().ok()?;
+            let token = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+            (out.status.success() && !token.is_empty()).then_some(token)
+        })
+        .ok_or_else(|| Error("The GitHub CLI is not signed in. Run gh auth login in a terminal.".into()))
 }
 
 /// GitHub with the current sign-in, if there is one.

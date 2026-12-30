@@ -490,6 +490,7 @@ details > :not(summary) { margin-top: var(--space-12); }
 #reset { margin-top: var(--space-12); }
 form .controls, .note + .controls, .rule + .controls, #account .controls { margin-top: var(--space-12); }
 #account { margin-top: var(--space-6); }
+.terminal { margin-top: var(--space-8); padding: var(--space-8) var(--space-12); border-radius: var(--radius-medium); background: var(--accent-tint); font: 13px/20px var(--font-mono); overflow-wrap: anywhere; user-select: all; }
 .sign-in-code { width: fit-content; margin-top: var(--space-8); padding: var(--space-8) var(--space-16); border-radius: var(--radius-medium); background: var(--accent-tint); font: 24px/32px var(--font-mono); user-select: all; }
 #projects-box { margin-bottom: var(--space-32); }
 #projects-list { margin-top: var(--space-8); }

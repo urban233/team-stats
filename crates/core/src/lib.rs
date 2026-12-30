@@ -40,3 +40,12 @@ pub fn now() -> String {
 pub fn hours_since(time: &str) -> f64 {
     time.parse::<jiff::Timestamp>().map_or(f64::INFINITY, |t| (jiff::Timestamp::now().as_second() - t.as_second()) as f64 / 3600.0)
 }
+
+/// A program to run in the background. On Windows, it would otherwise open a console window.
+pub fn command(program: &std::path::Path) -> std::process::Command {
+    #[allow(unused_mut)]
+    let mut command = std::process::Command::new(program);
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, 0x0800_0000); // CREATE_NO_WINDOW
+    command
+}

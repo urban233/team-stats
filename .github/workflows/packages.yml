@@ -1,0 +1,172 @@
+# Builds the packages of Team Stats, and starts each of them once.
+# A tag such as v0.1.0 also publishes them as a release.
+name: Packages
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [packages]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TAURI: "@tauri-apps/cli@2.13.1"
+
+jobs:
+  macos:
+    name: macOS
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable && rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --release -p team-stats-core --target aarch64-apple-darwin
+      - name: One app for Apple and Intel chips
+        run: npx -y "$TAURI" build --target universal-apple-darwin --bundles dmg
+      - name: Start the app from the disk image
+        run: |
+          mkdir out && cp target/universal-apple-darwin/release/bundle/dmg/*.dmg out/team-stats-macos.dmg
+          hdiutil attach -nobrowse -mountpoint "$RUNNER_TEMP/dmg" out/team-stats-macos.dmg
+          app="$RUNNER_TEMP/dmg/Team Stats.app"
+          codesign --verify --deep --strict --verbose "$app"
+          lipo -archs "$app/Contents/MacOS/team-stats"
+          TEAM_STATS_FOLDER="$RUNNER_TEMP/data" "$app/Contents/MacOS/team-stats" & pid=$!
+          sleep 10; kill "$pid"; test -d "$RUNNER_TEMP/data/projects"
+      - uses: actions/upload-artifact@v7
+        with: { name: macos, path: out, if-no-files-found: error }
+
+  linux:
+    name: Linux
+    runs-on: ubuntu-latest
+    # The oldest system the packages support. Its libraries decide where the app can start.
+    container: ubuntu:22.04
+    timeout-minutes: 45
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential ca-certificates curl file git libgtk-3-dev librsvg2-dev libssl-dev libwebkit2gtk-4.1-dev pkg-config xz-utils
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 24 }
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --release -p team-stats-core
+      - run: npx -y "$TAURI" build --bundles deb,rpm
+      - name: Collect the packages
+        run: |
+          mkdir out && cd out
+          cp ../target/release/bundle/deb/*.deb team-stats-linux-x64.deb
+          cp ../target/release/bundle/rpm/*.rpm team-stats-linux-x64.rpm
+          # The same files as in the .deb, to unpack into any folder with bin and share, such as ~/.local.
+          dpkg-deb -x team-stats-linux-x64.deb ../unpacked
+          tar -czf team-stats-linux-x64.tar.gz --owner=0 --group=0 -C ../unpacked/usr bin share
+          tar -tzf team-stats-linux-x64.tar.gz; dpkg-deb -I team-stats-linux-x64.deb
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: out, if-no-files-found: error }
+      - run: cargo build --locked --release -p team-stats-core --example collect
+      - uses: actions/upload-artifact@v7
+        with: { name: collect, path: target/release/examples/collect, retention-days: 1 }
+
+  linux-start:
+    name: Start on ${{ matrix.image }} (${{ matrix.package }})
+    needs: linux
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "ubuntu:22.04", package: deb }
+          - { image: "debian:13", package: deb }
+          - { image: "fedora:latest", package: rpm }
+          - { image: "ubuntu:26.04", package: tar.gz }
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: linux }
+      - uses: actions/download-artifact@v8
+        with: { name: collect }
+      - name: Install
+        run: |
+          case "${{ matrix.package }}" in
+            deb) apt-get update; apt-get install -y ./team-stats-linux-x64.deb xvfb xauth dbus imagemagick ca-certificates ;;
+            rpm) dnf install -y ./team-stats-linux-x64.rpm xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon ImageMagick ;;
+            tar.gz) apt-get update; apt-get install -y libwebkit2gtk-4.1-0 xvfb xauth dbus imagemagick ca-certificates; tar -xzf team-stats-linux-x64.tar.gz -C /usr/local ;;
+          esac
+      - name: Start the app
+        run: |
+          cat > start.sh <<'S'
+          TEAM_STATS_FOLDER=$PWD/data team-stats & pid=$!
+          sleep 15; import -window root picture.png; kill $pid
+          S
+          xvfb-run -a -s "-screen 0 1280x900x24" dbus-run-session -- sh start.sh
+          test -d data/projects
+      - name: Read a public repository from GitHub
+        run: chmod +x collect && ./collect read octocat/Hello-World
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - uses: actions/upload-artifact@v7
+        with: { name: "picture-${{ strategy.job-index }}-${{ matrix.package }}", path: picture.png, retention-days: 7 }
+
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup update stable --no-self-update && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked --release -p team-stats-core
+      - run: npx -y "$TAURI" build --no-bundle
+      - name: Pack the app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory "out", "zip/Team Stats" | Out-Null
+          Copy-Item target/release/team-stats.exe "zip/Team Stats/Team Stats.exe"
+          Compress-Archive "zip/Team Stats" out/team-stats-windows-x64.zip
+      - name: Start the app from the ZIP
+        shell: pwsh
+        run: |
+          Expand-Archive out/team-stats-windows-x64.zip "$env:RUNNER_TEMP/unpacked"
+          $env:TEAM_STATS_FOLDER = "$env:RUNNER_TEMP/data"
+          $app = Start-Process "$env:RUNNER_TEMP/unpacked/Team Stats/Team Stats.exe" -PassThru
+          Start-Sleep 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $picture = New-Object System.Drawing.Bitmap $area.Width, $area.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen(0, 0, 0, 0, $picture.Size)
+          $picture.Save("$pwd/picture.png")
+          if ($app.HasExited) { throw "The app closed with $($app.ExitCode)" }
+          if (-not (Test-Path "$env:TEAM_STATS_FOLDER/projects")) { throw "The app did not open its folder" }
+          Stop-Process $app
+      - name: Read a public repository from GitHub
+        run: cargo run --locked --release -p team-stats-core --example collect -- read octocat/Hello-World
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: out, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: picture-windows, path: picture.png, retention-days: 7 }
+
+  release:
+    name: Publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, linux, linux-start, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: packages, pattern: "{macos,linux,windows}", merge-multiple: true }
+      - name: The tag has to match the version in Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - run: gh release create "$GITHUB_REF_NAME" packages/* --title "Team Stats ${GITHUB_REF_NAME#v}" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
