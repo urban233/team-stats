@@ -1,10 +1,12 @@
 //! Keeps projects in the app's folder, one file each.
 
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
+use crate::collect::clone_path;
 use crate::model::Project;
 use crate::{Error, Result};
 
@@ -65,6 +67,23 @@ impl Store {
     pub fn remove(&self, id: &str) -> Result<()> {
         let path = self.path(id);
         if path.exists() { fs::remove_file(path).map_err(failed("The project could not be removed")) } else { Ok(()) }
+    }
+
+    /// Deletes the local copies of repositories that no project uses.
+    pub fn clear_clones(&self) -> Result<()> {
+        let clones = self.clones();
+        if !clones.exists() {
+            return Ok(());
+        }
+        let used: HashSet<PathBuf> = self.all()?.0.iter().flat_map(|p| &p.repos).map(|r| clone_path(&clones, &r.full_name)).collect();
+        let gone = |e| failed("A local copy could not be deleted")(e);
+        for entry in fs::read_dir(&clones).map_err(gone)? {
+            let path = entry.map_err(gone)?.path();
+            if !used.contains(&path) {
+                fs::remove_dir_all(&path).map_err(gone)?;
+            }
+        }
+        Ok(())
     }
 
     /// Takes over the projects of a dashboard file. A project that is here already is kept, and gains
@@ -136,6 +155,20 @@ mod tests {
         assert_eq!((all.len(), broken.len()), (1, 0));
         assert_eq!(all[0].commits[0].s, "newer");
         assert!(all[0].reports.contains_key("2026-W01"));
+    }
+
+    #[test]
+    fn clears_only_copies_that_no_project_uses() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path()).unwrap();
+        let project = json!({ "id": "a", "repos": [{ "name": "x", "fullName": "Ada/x" }] });
+        store.put(&Project::from_json(project).unwrap()).unwrap();
+        for name in ["ada+x.git", "ada+y.git"] {
+            fs::create_dir_all(store.clones().join(name)).unwrap();
+        }
+        store.clear_clones().unwrap();
+        let left: Vec<_> = fs::read_dir(store.clones()).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(left, ["ada+x.git"]);
     }
 
     #[test]

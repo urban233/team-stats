@@ -14,7 +14,10 @@ use team_stats_core::{Error, Result};
 use crate::{Answer, Core, lock, tell, words};
 
 /// The client ID of the GitHub OAuth app, given while building. It is no secret.
-pub const CLIENT: Option<&str> = option_env!("TEAM_STATS_CLIENT_ID");
+pub const CLIENT: Option<&str> = match option_env!("TEAM_STATS_CLIENT_ID") {
+    Some(id) if !id.is_empty() => Some(id),
+    _ => None,
+};
 const WEB: &str = "https://github.com";
 
 /// Where programs are. An app started from the Dock does not get the PATH of the terminal.

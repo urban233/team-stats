@@ -183,7 +183,7 @@
 
   async function remove(id) {
     const label = projects[id].label || id;
-    if (!await ask(`Remove ${label}?`, 'This deletes its data, rules and weekly reports from this computer. GitHub stays as it is.', 'Remove')) return;
+    if (!await ask(`Remove ${label}?`, 'This deletes its data, rules and weekly reports from this computer, and the local copies of its repositories. GitHub stays as it is.', 'Remove')) return;
     try {
       await call('remove', { id });
     } catch (e) {

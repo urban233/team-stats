@@ -100,10 +100,11 @@ fn open_project(core: State<Core>, id: String) -> Answer<()> {
 
 #[tauri::command(async)]
 fn remove(core: State<Core>, id: String) -> Answer<()> {
-    if core.queue.ids().contains(&id) {
-        return Err("This project is being updated. Remove it after that.".into());
+    let store = lock(&core.store);
+    if !core.queue.ids().is_empty() {
+        return Err("Remove it when no project is being updated.".into());
     }
-    lock(&core.store).remove(&id).map_err(words)
+    store.remove(&id).and_then(|()| store.clear_clones()).map_err(words)
 }
 
 #[derive(Deserialize)]
