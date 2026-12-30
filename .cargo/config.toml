@@ -1,0 +1,6 @@
+# Link with Apple's compiler, also where another one (Nix, Homebrew, conda) comes first in PATH.
+[target.aarch64-apple-darwin]
+linker = "/usr/bin/cc"
+
+[target.x86_64-apple-darwin]
+linker = "/usr/bin/cc"
