@@ -84,7 +84,7 @@ jobs:
       matrix:
         include:
           - { image: "ubuntu:22.04", package: deb }
-          - { image: "debian:13", package: deb }
+          - { image: "debian:12", package: deb }
           - { image: "fedora:latest", package: rpm }
           - { image: "ubuntu:26.04", package: tar.gz }
     env:

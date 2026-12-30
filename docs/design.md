@@ -20,7 +20,6 @@ The dashboard works well, but updating it needs Python, git, a GitHub sign-in in
 - Ranking or scoring people
 - A server, accounts or syncing between computers
 - Signed installers and automatic updates
-- Windows and Linux builds. Nothing should rule them out, but they are not tested yet
 
 ## Ways to build it
 
@@ -63,7 +62,7 @@ The built-in git library may count renamed files or whitespace differently from 
 3. The window with the existing page, on imported data
 4. Sign-in, project selection, **Update** and progress
 5. The shared copy, import and reports
-6. A Mac app that can be installed
+6. Packages for macOS, Windows and Linux
 
 ## Needed from you
 

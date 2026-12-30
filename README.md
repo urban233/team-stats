@@ -8,7 +8,8 @@
   <a href="TUTORIAL.md">Tutorial</a> |
   <a href="#install">Install</a> |
   <a href="#privacy">Privacy</a> |
-  <a href="#development">Development</a>
+  <a href="#development">Development</a> |
+  <a href="#for-experts">For experts</a>
 </p>
 
 <picture>
@@ -35,28 +36,57 @@ The screenshots show Team Stats looking at its own repository.
 
 ## Install
 
-Team Stats runs on Macs. Windows and Linux are untested. There is no download yet, so build the installer once.
+Download the package for your system. There is nothing else to build or set up.
 
-You need:
+| System | Package | How to install it |
+|---|---|---|
+| macOS, Apple and Intel chips | [team-stats-macos.dmg](https://github.com/urban233/team-stats/releases/latest/download/team-stats-macos.dmg) | Open it and drag **Team Stats** to **Applications** |
+| Windows 10 and 11 | [team-stats-windows-x64.zip](https://github.com/urban233/team-stats/releases/latest/download/team-stats-windows-x64.zip) | Unpack it and open **Team Stats.exe** |
+| Ubuntu 22.04, Debian 12 or newer | [team-stats-linux-x64.deb](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.deb) | `sudo apt install ./team-stats-linux-x64.deb` |
+| Fedora | [team-stats-linux-x64.rpm](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.rpm) | `sudo dnf install ./team-stats-linux-x64.rpm` |
+| Other Linux systems | [team-stats-linux-x64.tar.gz](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.tar.gz) | Install WebKitGTK 4.1 from your system's packages, then run `tar -xzf team-stats-linux-x64.tar.gz -C ~/.local` |
 
-- [Rust](https://rustup.rs)
-- [Node.js](https://nodejs.org), for the packaging tool
-- Apple's command line tools: `xcode-select --install`
+While this repository is private, the links only work for people who can see it and are signed in to GitHub.
 
-Then run this in the repository's folder:
+**The first start:** the packages are not signed by a registered developer, so your system may warn you.
+
+- **macOS:** try to open the app once. Then choose **Open Anyway** under **System Settings > Privacy & Security**.
+- **Windows:** choose **More info**, then **Run anyway**.
+
+### Sign in with the GitHub CLI
+
+Team Stats uses the sign-in of the [GitHub CLI](https://cli.github.com). One line installs it and signs you in. Answer its questions with Enter, and confirm in the browser.
+
+macOS, with [Homebrew](https://brew.sh):
 
 ```bash
-npx @tauri-apps/cli@2 build
+brew install gh && gh auth login -w
 ```
 
-Open the `.dmg` file in `target/release/bundle/dmg` and drag **Team Stats** to **Applications**.
+Windows, in PowerShell:
 
-The app is not signed by a registered Apple developer, so another Mac blocks it at first. Allow it there under **System Settings > Privacy & Security**.
+```powershell
+winget install GitHub.cli; & "$env:ProgramFiles\GitHub CLI\gh.exe" auth login -w
+```
+
+Ubuntu and Debian:
+
+```bash
+sudo apt install gh && gh auth login -w
+```
+
+Fedora:
+
+```bash
+sudo dnf install gh && gh auth login -w
+```
+
+For other systems, see the [GitHub CLI's own instructions](https://github.com/cli/cli#installation).
 
 ## Get started
 
 1. Open Team Stats. Without a project, it starts with the welcome screen.
-2. Choose **Use the GitHub CLI's sign-in**. This needs the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. You can also set up [sign-in with the browser](#sign-in-with-the-browser).
+2. Choose **Use the GitHub CLI's sign-in**. If the GitHub CLI is missing, the app shows the line that [installs it](#sign-in-with-the-github-cli).
 3. Enter `owner/repo`, `@username` or the name of an organization, and choose **Add project**.
 
 The first update of a large repository can take several minutes. Later ones are much faster.
@@ -69,25 +99,16 @@ Team Stats talks to GitHub and to nothing else, unless you ask for a weekly repo
 
 | What | Where it goes |
 |---|---|
-| Projects, settings and copies of the repositories | `~/Library/Application Support/io.github.urban233.team-stats` on your Mac |
-| The token from signing in with the browser | The macOS keychain |
+| Projects, settings and copies of the repositories | A folder on your computer, see below |
+| The token from signing in with the browser | Your system's keychain |
 | The GitHub CLI's token | Nowhere. The app asks the GitHub CLI for it each time |
 | Weekly reports | Names, commit messages, pull request titles, folder names and figures of that week go to Claude, through your own account. Code does not |
+
+The folder is called `io.github.urban233.team-stats`. It is in `~/Library/Application Support` on macOS, `%APPDATA%` on Windows and `~/.local/share` on Linux.
 
 The project files hold commit messages and titles from private repositories, so treat them with care. Removing a project deletes its file, and the repository copies that no other project uses.
 
 GitHub has no read-only permission for private repositories, so signing in with the browser also allows writing. Team Stats never writes to GitHub.
-
-## Sign-in with the browser
-
-People without the GitHub CLI can sign in with their browser. That needs a GitHub OAuth app, which you register once:
-
-1. On GitHub, open **Settings > Developer settings > OAuth Apps** and create a new app.
-2. Name it Team Stats. Use this repository's address as the homepage and as the callback URL. The callback is not used.
-3. Tick **Enable Device Flow** and register the app.
-4. Put its client ID in [.cargo/config.toml](.cargo/config.toml) and build Team Stats again. The client ID is not a secret, and no client secret is needed.
-
-An organization may have to approve the OAuth app before its private repositories appear.
 
 ## Development
 
@@ -115,3 +136,38 @@ npx @tauri-apps/cli@2 dev
 To leave your own projects alone while you try something, quit Team Stats and set `TEAM_STATS_FOLDER` to another folder first.
 
 Line counts match `git log --no-merges -M -w --numstat`. To check a repository yourself, print its commits with [read.rs](crates/core/examples/read.rs) and compare.
+
+## For experts
+
+Nobody needs this section to use Team Stats.
+
+### Build it yourself
+
+You need [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and what [Tauri needs on your system](https://tauri.app/start/prerequisites/). Then run this in the repository's folder:
+
+```bash
+npx @tauri-apps/cli@2 build
+```
+
+The packages are in `target/release/bundle`. On Windows, add `--no-bundle` and take `target/release/team-stats.exe`.
+
+### Sign in with the browser
+
+Team Stats can also offer a **Sign in with GitHub** button, so that people don't need the GitHub CLI. That takes a GitHub OAuth app, which you register once, and a build of your own:
+
+1. On GitHub, open **Settings > Developer settings > OAuth Apps** and create a new app.
+2. Name it Team Stats. Use this repository's address as the homepage and as the callback URL. The callback is not used.
+3. Tick **Enable Device Flow** and register the app.
+4. Put its client ID in [.cargo/config.toml](.cargo/config.toml) and build Team Stats again. The client ID is not a secret, and no client secret is needed.
+
+An organization may have to approve the OAuth app before its private repositories appear.
+
+### Publish a new version
+
+[A workflow](.github/workflows/packages.yml) builds all packages on GitHub, starts each of them once and publishes them. Change `version` in [Cargo.toml](Cargo.toml), commit, and push a tag with the same number:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+If the client ID is in `.cargo/config.toml` by then, everyone who downloads the packages can sign in with the browser.

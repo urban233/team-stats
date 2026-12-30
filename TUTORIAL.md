@@ -20,23 +20,22 @@ Without a project, the app opens with a welcome screen. Everything you need to s
 
 ![The welcome screen at the first start, with the setup below it](docs/images/first-start.png)
 
-Without signing in, you can only read public repositories, and without their pull requests. There are two ways to sign in.
+Without signing in, you can only read public repositories, and without their pull requests. To sign in, Team Stats uses the [GitHub CLI](https://cli.github.com).
 
-### With the GitHub CLI
+1. If you don't have it yet, or are not signed in to it, run the line for your system in a terminal. Answer its questions with Enter, and confirm in the browser. The app shows this line too when the GitHub CLI is missing.
 
-Use this if you have the [GitHub CLI](https://cli.github.com).
+   | System | Line |
+   |---|---|
+   | macOS | `brew install gh && gh auth login -w` |
+   | Windows | `winget install GitHub.cli; & "$env:ProgramFiles\GitHub CLI\gh.exe" auth login -w` |
+   | Ubuntu, Debian | `sudo apt install gh && gh auth login -w` |
+   | Fedora | `sudo dnf install gh && gh auth login -w` |
 
-1. If you have not signed in to it yet, run this in a terminal:
-
-   ```bash
-   gh auth login
-   ```
-
-2. In Team Stats, choose **Use the GitHub CLI's sign-in**. If you don't see the button, close the app and open it again.
+2. In Team Stats, choose **Use the GitHub CLI's sign-in**.
 
 ### With the browser
 
-**Sign in with GitHub** appears only if the app was built with a [GitHub OAuth app](README.md#sign-in-with-the-browser).
+Some builds also have a **Sign in with GitHub** button. The packages to download don't have it yet. [The README](README.md#sign-in-with-the-browser) explains how to add it.
 
 1. Choose **Sign in with GitHub**. The app shows a code.
 2. Choose **Open GitHub** and enter the code there.
@@ -81,7 +80,7 @@ In the sidebar:
 - **Activity** has the pages Overview, Reports, Pull requests and Commits. The numbers show how many of each there are.
 - **People** or **Contributors** opens the page of one person. A developer profile lists its busiest repositories instead.
 - **Setup** has the rules and your projects.
-- **Auto, Light and Dark** at the bottom set the colors. **Auto** follows your Mac.
+- **Auto, Light and Dark** at the bottom set the colors. **Auto** follows your computer.
 
 The button in the top left corner hides the sidebar and shows it again. In a narrow window, the sidebar is hidden until you press it.
 
@@ -207,7 +206,7 @@ An update keeps your rules and reports. The bin on **Projects** deletes a projec
 |---|---|
 | A repository or organization is not found | Check the spelling. If it is private, check that your GitHub account can open it. The organization may also have to approve the sign-in |
 | There are no pull requests | Sign in to GitHub, then update |
-| No button to sign in | Install the GitHub CLI, run `gh auth login` and open the app again |
+| "The GitHub CLI was not found on this computer" | Install it with the line [for your system](#1-sign-in-to-github), then choose the button again |
 | A repository could not be read | The app keeps its earlier data and shows the reason. Update again later |
 | One person appears twice | Add a line such as `other name = main name` under **Merge names of the same person** |
 | "Claude Code was not found on this computer" | Install [Claude Code](https://claude.com/claude-code) and open the app again |
