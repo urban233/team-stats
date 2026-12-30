@@ -1,59 +1,104 @@
-# Team Stats
+<p align="center"><img src="app/icons/128x128@2x.png" width="96" alt=""></p>
 
-A small desktop app that shows what happened on GitHub: in an organization, in one repository, or in all the work of one developer. It shows commits, pull requests, reviews and fair line counts, week by week, and compares them with the period before.
+<h1 align="center">Team Stats</h1>
 
-Everything stays on your computer. Nothing else needs to be installed.
+<p align="center">See what happened on GitHub each week, in an organization, a repository or one developer's work.</p>
 
-## Use it
+<p align="center">
+  <a href="TUTORIAL.md">Tutorial</a> |
+  <a href="#install">Install</a> |
+  <a href="#privacy">Privacy</a> |
+  <a href="#development">Development</a>
+</p>
 
-1. Open **Team Stats** and go to **Projects**.
-2. Sign in to GitHub. Public repositories also work without it, but without their pull requests.
-3. Add `owner/repo`, `@username` or the name of an organization.
-4. Press **Update** when you want newer data, or let the app do it every hour while it is open.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview.png" alt="The overview of the repository urban233/team-stats: 6 commits, a timeline of the week and a written summary">
+</picture>
 
-The first update of a large repository takes a few minutes. Later ones take seconds.
+Team Stats is a small desktop app. It reads commits, pull requests and reviews from GitHub and turns them into one clear page per project. Using it takes no Python, git or server, and your data stays on your computer.
 
-- **Weekly reports** are written by [Claude Code](https://claude.com/claude-code), if it is installed, with your own account. It gets names, commit messages, pull request titles, folder names and figures of the week, but no code and no tools.
-- **Share a copy** saves one web page without commit messages, pull request titles, file names, reports and the names of private repositories. People become Person 1, Person 2 and so on, unless you keep their names. The organization's name, public repositories and dates stay in it.
-- **Import a dashboard** takes over projects, rules and reports from the HTML dashboard that came before this app.
+The screenshots show Team Stats looking at its own repository.
 
-If a repository cannot be read, the app names it and keeps its earlier data.
+## What it does
 
-## Install it on a Mac
+- **Three kinds of projects.** Add an organization, a single repository or a developer profile. A profile covers the person's work in all repositories, with their languages and contribution calendar.
+- **Fair line counts.** Lock files, generated code, bulk deletions and huge imports don't distort the numbers. You can change every rule and see its effect.
+- **Comparisons.** Teams and repositories are compared with the period before. People are never ranked or compared.
+- **One button to update.** Press **Update**, or let the app do it every hour while it is open. If a repository can't be read, the app names it and keeps its earlier data.
+- **Weekly reports.** [Claude Code](https://claude.com/claude-code) can write a short summary of a week. This is optional.
+- **Copies that are safe to share.** Save a project as one web page without commit messages, file names or private repository names.
 
-Build it as described below, open `target/release/bundle/dmg/Team Stats_0.1.0_aarch64.dmg` and drag the app to Applications. The app is not signed by a registered Apple developer. On another Mac, macOS therefore blocks it at first: allow it under **System Settings > Privacy & Security**.
+| A weekly report | What each commit counts for |
+|---|---|
+| ![A report with a summary of the week and one for each person](docs/images/report.png) | ![A list of commits with raw lines, adjusted lines and the rules applied](docs/images/commits.png) |
 
-## Signing in
+## Install
 
-There are two ways:
+Team Stats runs on Macs. Windows and Linux are untested. There is no download yet, so build the installer once.
 
-- **With the GitHub CLI**, if `gh` is installed and signed in. The app asks it for the token each time and stores nothing.
-- **With the browser.** The app shows a code to enter on GitHub, and keeps the token in the system's keychain. This needs an OAuth app, registered once:
-  1. On GitHub, open **Settings > Developer settings > OAuth Apps > New OAuth App**.
-  2. Name it Team Stats, and enter this repository's address as homepage and as callback URL. The callback is not used.
-  3. Tick **Enable Device Flow** and register it.
-  4. Put its client ID in [.cargo/config.toml](.cargo/config.toml) and build the app again. It needs no client secret.
+You need:
 
-An organization may have to approve the OAuth app before it shows its private repositories. GitHub has no permission to only read private repositories, so the sign-in also allows writing. Team Stats never writes to GitHub.
+- [Rust](https://rustup.rs)
+- [Node.js](https://nodejs.org), for the packaging tool
+- Apple's command line tools: `xcode-select --install`
 
-## Where the data is
-
-On a Mac, in `~/Library/Application Support/io.github.urban233.team-stats`: one file per project, the settings, and copies of the repositories without working files. The files hold commit messages and titles from private repositories, so treat them that way. Removing a project deletes its file and the copies that no other project uses.
-
-## Build it
-
-You need [Rust](https://rustup.rs), Node.js for the packaging tool, and on a Mac the Xcode command line tools.
+Then run this in the repository's folder:
 
 ```bash
 npx @tauri-apps/cli@2 build
 ```
 
+Open the `.dmg` file in `target/release/bundle/dmg` and drag **Team Stats** to **Applications**.
+
+The app is not signed by a registered Apple developer, so another Mac blocks it at first. Allow it there under **System Settings > Privacy & Security**.
+
+## Get started
+
+1. Open Team Stats. It starts on **Projects**.
+2. Choose **Use the GitHub CLI's sign-in**. This needs the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`. You can also set up [sign-in with the browser](#sign-in-with-the-browser).
+3. Enter `owner/repo`, `@username` or the name of an organization, and choose **Add project**.
+
+The first update of a large repository can take several minutes. Later ones are much faster.
+
+The [tutorial](TUTORIAL.md) explains every page, with screenshots.
+
+## Privacy
+
+Team Stats talks to GitHub and to nothing else, unless you ask for a weekly report.
+
+| What | Where it goes |
+|---|---|
+| Projects, settings and copies of the repositories | `~/Library/Application Support/io.github.urban233.team-stats` on your Mac |
+| The token from signing in with the browser | The macOS keychain |
+| The GitHub CLI's token | Nowhere. The app asks the GitHub CLI for it each time |
+| Weekly reports | Names, commit messages, pull request titles, folder names and figures of that week go to Claude, through your own account. Code does not |
+
+The project files hold commit messages and titles from private repositories, so treat them with care. Removing a project deletes its file, and the repository copies that no other project uses.
+
+GitHub has no read-only permission for private repositories, so signing in with the browser also allows writing. Team Stats never writes to GitHub.
+
+## Sign-in with the browser
+
+People without the GitHub CLI can sign in with their browser. That needs a GitHub OAuth app, which you register once:
+
+1. On GitHub, open **Settings > Developer settings > OAuth Apps** and create a new app.
+2. Name it Team Stats. Use this repository's address as the homepage and as the callback URL. The callback is not used.
+3. Tick **Enable Device Flow** and register the app.
+4. Put its client ID in [.cargo/config.toml](.cargo/config.toml) and build Team Stats again. The client ID is not a secret, and no client secret is needed.
+
+An organization may have to approve the OAuth app before its private repositories appear.
+
+## Development
+
+Team Stats is built with [Tauri](https://tauri.app). The core is written in Rust, and the page is plain HTML, CSS and JavaScript without a build step.
+
 | Folder | What is in it |
 |---|---|
-| [crates/core](crates/core/src) | Everything without a window: reading commits, GitHub, projects, sharing, reports |
+| [crates/core](crates/core/src) | Reading commits, GitHub, projects, sharing and reports. Works without a window |
 | [app](app/src) | The window, its commands, sign-in and the queue of updates |
-| [ui](ui) | The page, in plain HTML, CSS and JavaScript |
-| [docs](docs) | [Design](docs/design.md) and [plan](docs/plan.md) |
+| [ui](ui) | The page |
+| [docs](docs) | The [design](docs/design.md), the [build plan](docs/plan.md) and the screenshots |
 
 Run the tests:
 
@@ -61,4 +106,12 @@ Run the tests:
 cargo test
 ```
 
-To try the app without touching your data, set `TEAM_STATS_FOLDER` to another folder before you start it. Line counts match `git log --no-merges -M -w --numstat`. [read.rs](crates/core/examples/read.rs) prints the commits of a repository, to compare them.
+Start the app from the source code:
+
+```bash
+npx @tauri-apps/cli@2 dev
+```
+
+To leave your own projects alone while you try something, quit Team Stats and set `TEAM_STATS_FOLDER` to another folder first.
+
+Line counts match `git log --no-merges -M -w --numstat`. To check a repository yourself, print its commits with [read.rs](crates/core/examples/read.rs) and compare.
