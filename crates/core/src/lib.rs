@@ -6,6 +6,9 @@ pub mod github;
 pub mod model;
 mod people;
 mod renames;
+pub mod reports;
+pub mod share;
+pub mod signin;
 pub mod store;
 
 /// What went wrong, in words for the person using the app.
@@ -27,3 +30,13 @@ impl From<git2::Error> for Error {
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
+
+/// The time as projects write it.
+pub fn now() -> String {
+    jiff::Timestamp::from_second(jiff::Timestamp::now().as_second()).unwrap_or_default().to_string()
+}
+
+/// Hours since such a time. One that cannot be read is long ago.
+pub fn hours_since(time: &str) -> f64 {
+    time.parse::<jiff::Timestamp>().map_or(f64::INFINITY, |t| (jiff::Timestamp::now().as_second() - t.as_second()) as f64 / 3600.0)
+}

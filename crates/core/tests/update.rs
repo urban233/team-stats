@@ -169,3 +169,19 @@ fn signing_out_or_losing_access_drops_nothing() {
     let third = update(&signed_out, Some(&first), &clones).unwrap();
     assert_eq!((third.prs.len(), third.prs_since), (1, None));
 }
+
+#[test]
+fn signs_in_with_a_code() {
+    use team_stats_core::signin::SignIn;
+    let asked = AtomicU32::new(0);
+    let server = serve(Box::new(move |path, _| match path {
+        "/login/device/code" => (200, json!({ "device_code": "d", "user_code": "AB-12", "interval": 0, "expires_in": 60 })),
+        _ if asked.fetch_add(1, Ordering::Relaxed) == 0 => (200, json!({ "error": "authorization_pending" })),
+        _ => (200, json!({ "access_token": "token" })),
+    }));
+    let sign_in = SignIn::start(&server, "client").unwrap();
+    assert_eq!(sign_in.code, "AB-12");
+    assert_eq!(sign_in.wait(&false.into()).unwrap().as_deref(), Some("token"));
+    assert_eq!(SignIn::start(&server, "client").unwrap().wait(&true.into()).unwrap(), None);
+    assert!(SignIn::start("http://127.0.0.1:9", "client").is_err());
+}
