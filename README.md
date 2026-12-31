@@ -44,14 +44,16 @@ Download the package for your system. There is nothing else to build or set up.
 | Windows 10 and 11 | [team-stats-windows-x64.zip](https://github.com/urban233/team-stats/releases/latest/download/team-stats-windows-x64.zip) | Unpack it and open **Team Stats.exe** |
 | Ubuntu 22.04, Debian 12 or newer | [team-stats-linux-x64.deb](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.deb) | `sudo apt install ./team-stats-linux-x64.deb` |
 | Fedora | [team-stats-linux-x64.rpm](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.rpm) | `sudo dnf install ./team-stats-linux-x64.rpm` |
+| openSUSE Leap 16, Tumbleweed | [team-stats-linux-x64.rpm](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.rpm) | `sudo zypper install --allow-unsigned-rpm ./team-stats-linux-x64.rpm` |
 | Other Linux systems | [team-stats-linux-x64.tar.gz](https://github.com/urban233/team-stats/releases/latest/download/team-stats-linux-x64.tar.gz) | Install WebKitGTK 4.1 from your system's packages, then run `tar -xzf team-stats-linux-x64.tar.gz -C ~/.local` |
 
 While this repository is private, the links only work for people who can see it and are signed in to GitHub.
 
-**The first start:** the packages are not signed by a registered developer, so your system may warn you.
+**Warnings:** the packages are not signed by a registered developer, so your system may warn you when you install the app or start it for the first time.
 
 - **macOS:** try to open the app once. Then choose **Open Anyway** under **System Settings > Privacy & Security**.
 - **Windows:** choose **More info**, then **Run anyway**.
+- **openSUSE:** without `--allow-unsigned-rpm`, zypper reports "Signature verification failed" and stops.
 
 ### Sign in with the GitHub CLI
 
@@ -79,6 +81,12 @@ Fedora:
 
 ```bash
 sudo dnf install gh && gh auth login -w
+```
+
+openSUSE:
+
+```bash
+sudo zypper install gh && gh auth login -w
 ```
 
 For other systems, see the [GitHub CLI's own instructions](https://github.com/cli/cli#installation).

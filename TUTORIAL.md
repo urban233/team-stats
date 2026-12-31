@@ -30,6 +30,7 @@ Without signing in, you can only read public repositories, and without their pul
    | Windows | `winget install GitHub.cli; & "$env:ProgramFiles\GitHub CLI\gh.exe" auth login -w` |
    | Ubuntu, Debian | `sudo apt install gh && gh auth login -w` |
    | Fedora | `sudo dnf install gh && gh auth login -w` |
+   | openSUSE | `sudo zypper install gh && gh auth login -w` |
 
 2. In Team Stats, choose **Use the GitHub CLI's sign-in**.
 
